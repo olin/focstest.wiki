@@ -1,0 +1,25 @@
+' Flowchart of html caching logic
+' Last tested with PlantUML 1.2018.13
+@startuml
+
+(*) -down-> "Page exists in cache?"
+if "" then
+    --> [Yes] "File age is less than TTL?"
+    if "" then
+        --> [Yes] "Use cached file"
+        -> (*)
+    else
+        -right-> [No] "Network connection?"
+        if "" then
+            -right-> [Yes] "Fetch from website"
+            ' -> (*)
+        else
+            -down-> [No] "Use cached file"
+        endif
+    endif
+else
+    -down-> [No] "Fetch from website"
+    -> (*)
+endif
+
+@enduml

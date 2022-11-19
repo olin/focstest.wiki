@@ -1,0 +1,61 @@
+' Sequence diagram for high-level workings of Focstest
+' Last tested with PlantUML 1.2018.13
+@startuml
+
+' named entities
+entity Website as "FoCS Website"
+actor User as "Student"
+entity Focstest
+entity Ocaml as "ocaml binary" order 100
+
+' initial setup
+User -> Website: Start reading Homework 1
+User <- Website: homework1.ml template
+User -> User: Begin filling in homework1.ml
+User -> Focstest: Run tests for homework1.ml
+Focstest -> Website: Fetch h1.html
+Focstest <- Website: html content
+note right: Pages are cached locally
+Focstest -> PrintingTestRunner: parsed test cases
+
+' main loop
+loop test cases
+    PrintingTestRunner -> run_test: run test case
+    run_test -> run_ocaml_code: test input
+    run_ocaml_code -> Ocaml: load homework1.ml
+    run_ocaml_code -> Ocaml: execute test input
+    run_ocaml_code -> Ocaml: quit
+    run_ocaml_code <- Ocaml: textual output
+
+    alt "Unimplemented" exception
+        PrintingTestRunner <-- run_test: return parsed\nUnimplementedException
+        note left
+            "not implemented" exceptions are used in the
+            homework templates for incomplete functions
+        end note
+        note left
+            "not implemented" exceptions are used in the
+            homework templates for incomplete functions
+        end note
+        PrintingTestRunner -> PrintingTestRunner: skip test group
+    else OcamlFileError
+        break
+            Focstest <-- run_ocaml_code: raise OcamlFileError
+            note left
+                OcamlFileErrors indicate problems with
+                the homework file, not a test failure
+            end note
+            User <- Focstest: print Ocaml error and exit
+        end
+    else successful execution
+        run_test <- run_ocaml_code: parsed test output
+
+        alt output does not match expected (Fail)
+            User <- PrintingTestRunner: print test failure with\nexpected and actual output
+        end
+    end
+end
+
+User <- Focstest: print summary of total failed,\nskipped, and passed tests
+
+@enduml
