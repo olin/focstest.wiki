@@ -143,3 +143,4 @@ As an example, [the implementation of `Popen.communicate`](https://github.com/py
 
 Since originally writing Focstest, I've learned more about writing OCaml programs.
 There are ways to interface directly with the interpreter, but it would still involve some text parsing of the output and wouldn't allow adding timeouts from what I understand.
+The `ocaml` branch has [a minimal example](https://github.com/olin/focstest/blob/8eef2c9e3c5d82fffbda800054a98aa3dc99fe90/bin/main.ml)
